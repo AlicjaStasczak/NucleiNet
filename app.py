@@ -23,6 +23,20 @@ st.set_page_config(page_title="🔬 NucleiNet", layout="wide")
 APP_DIR = Path(__file__).resolve().parent
 DEFAULT_MODEL_FOLDER = APP_DIR / "Model_UNET_with_boundary_proximity_loss_maps"
 
+try:
+    from study_models.engine import Engine as StudyEngine, SHORT_NAMES as STUDY_NAMES
+    from study_models.engine import separated_mask as study_separated_mask, overlay as study_overlay
+    from study_models.engine import cell_table as study_cell_table
+    STUDY_AVAILABLE = True
+except Exception as _e:
+    STUDY_AVAILABLE = False
+    STUDY_IMPORT_ERROR = str(_e)
+
+
+@st.cache_resource(show_spinner=False)
+def get_study_engine():
+    return StudyEngine()
+
 # ============ Optional deps for advanced post-processing ============
 try:
     from skimage.morphology import reconstruction, erosion, square, skeletonize
@@ -477,6 +491,8 @@ for key, default in [
     ("metrics_stack", None),
     ("result_view_idx", 0),
     ("unet_handle", None),
+    ("last_labels", None),
+    ("last_study_info", None),
 ]:
     if key not in ss:
         ss[key] = default
@@ -637,7 +653,7 @@ with tab_seg:
         st.sidebar.header("🧩 Segmentation")
         segment_option = st.sidebar.selectbox(
             "Segmentation method",
-            ["None", "Otsu (binary)", "Adaptive (binary)", "Watershed", "U-Net"],
+            ["None", "Otsu (binary)", "Adaptive (binary)", "Watershed", "U-Net", "Deep learning – study models (instances)"],
             key="seg_mode"
         )
 
@@ -699,6 +715,22 @@ with tab_seg:
                     st.sidebar.error("Could not load model. Check path/format.")
                 else:
                     st.sidebar.success(f"Loaded model: {ss.unet_handle.kind} — {Path(ss.unet_handle.path).name}")
+
+        elif segment_option == "Deep learning – study models (instances)":
+            st.sidebar.subheader("🧠 Study models")
+            if not STUDY_AVAILABLE:
+                st.sidebar.error("PyTorch models unavailable: " + STUDY_IMPORT_ERROR)
+            else:
+                eng = get_study_engine()
+                ids = eng.available()
+                cfg["study_model"] = st.sidebar.selectbox(
+                    "Model", ids, index=0, format_func=lambda m: STUDY_NAMES.get(m, m), key="study_model")
+                cfg["study_adaptive"] = st.sidebar.checkbox(
+                    "Scale-adaptive inference", value=True, key="study_adaptive",
+                    help="Selects automatically the image scale at which nuclei have the size seen in training "
+                         "(recommended for counting; switch off for images with nuclei of typical size if only IoU matters).")
+                st.sidebar.caption("Input: the microscopy image only. Output: separated cell instances, "
+                                   "nucleus count and per-nucleus table. Use without pre-processing for best results.")
 
         process_all = False
         if n_frames > 1:
@@ -763,9 +795,19 @@ with tab_seg:
                 st.warning("U-Net model is not loaded — check the sidebar.")
                 return proc_img, None
 
+            if mode == "Deep learning – study models (instances)":
+                if not STUDY_AVAILABLE or not cfg.get("study_model"):
+                    st.warning("Study models are not available — install torch and segmentation-models-pytorch.")
+                    return proc_img, None
+                lab, info = get_study_engine().segment(proc_img, cfg["study_model"], adaptive=cfg.get("study_adaptive", True))
+                ss.last_labels, ss.last_study_info = lab, info
+                return study_overlay(normalize_to_u8(to_gray(proc_img)), lab), study_separated_mask(lab)
+
             return proc_img, None
 
         if not process_all:
+            if cfg["mode"] != "Deep learning – study models (instances)":
+                ss.last_labels, ss.last_study_info = None, None
             processed_to_show, mask_to_use = apply_segmentation_no_ui(proc, cfg)
 
             st.subheader("🧹 Post-processing (improve separation)")
@@ -813,7 +855,12 @@ with tab_seg:
             with colp1:
                 show_u8(proc, caption="Preprocessed image", width=320)
             with colp2:
-                show_u8(processed_display, caption="Segmentation result", width=320)
+                if cfg["mode"] == "Deep learning – study models (instances)" and ss.get("last_study_info"):
+                    st.image(processed_to_show, width=320,
+                             caption=f"Segmented nuclei (one colour per nucleus): {ss.last_study_info['cell_count']} — "
+                                     f"{STUDY_NAMES.get(ss.last_study_info['model'], ss.last_study_info['model'])}")
+                else:
+                    show_u8(processed_display, caption="Segmentation result", width=320)
 
             ss.last_processed = processed_display
 
@@ -924,6 +971,23 @@ with tab_metrics:
         mask_u8 = normalize_to_u8(ss.last_mask)
         occ, total, pct = occupancy_from_mask(mask_u8)
 
+        if ss.get("last_labels") is not None and ss.get("last_study_info"):
+            inf = ss.last_study_info
+            st.subheader("Instance segmentation (study model)")
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Nuclei detected by model", f"{inf['cell_count']:,}")
+            m2.metric("Model", inf["model"])
+            m3.metric("Inference scale", f"×{inf['inference_scale']:g}")
+            table = study_cell_table(ss.last_labels)
+            if table:
+                import pandas as pd
+                dft = pd.DataFrame(table)
+                st.dataframe(dft, height=220)
+                st.download_button("📥 Download per-nucleus table (CSV)", dft.to_csv(index=False).encode("utf-8"),
+                                   file_name="cells_table.csv", mime="text/csv")
+            st.caption("The count above includes all instances (also those touching the border). "
+                       "The controls below re-count the separated mask with optional area / border filters.")
+            st.markdown("---")
         st.subheader("Cell counting controls")
         default_min_area = max(20, int(0.0005 * total))
         min_area_px = st.slider("Minimum cell area (px)", 1, max(10000, default_min_area), default_min_area, step=1, key="met_min_area")

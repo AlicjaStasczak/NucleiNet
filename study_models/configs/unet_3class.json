@@ -1,0 +1,20 @@
+{
+  "framework": "pytorch",
+  "family": "3class",
+  "params": {
+    "t_fg": 0.8,
+    "t_seed": 0.4
+  },
+  "weights": [
+    {
+      "arch_id": "unet_3class",
+      "file": "weights_unet_3class.pt"
+    }
+  ],
+  "tta": false,
+  "description": "U-Net (ResNet-34 encoder), background/interior/boundary + seeded watershed",
+  "model_id": "unet_3class",
+  "name": "U-Net (3-class) + watershed",
+  "recommended": true,
+  "input": "single grayscale microscopy image"
+}

@@ -1,0 +1,21 @@
+{
+  "framework": "pytorch",
+  "family": "markers",
+  "params": {
+    "t_fg": 0.6,
+    "t_c": 0.5,
+    "min_dist": 4
+  },
+  "weights": [
+    {
+      "arch_id": "marker_unet",
+      "file": "weights_marker_unet.pt"
+    }
+  ],
+  "tta": false,
+  "description": "Multi-task U-Net: mask + instance-normalised distance + centre heat-map; centre-seeded watershed (novel)",
+  "model_id": "marker_unet",
+  "name": "Multi-task marker U-Net (novel)",
+  "recommended": false,
+  "input": "single grayscale microscopy image"
+}

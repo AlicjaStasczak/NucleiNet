@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="images/NucleiDetect_logo.png" alt="NucleiDetect logo" width="300"/>
+  <img src="images/NucleiDetect_logo.png" alt="NucleiNet logo" width="300"/>
 </p>
 
-**NucleiDetect** is a web-based application for **cell nucleus segmentation and quantitative analysis** of microscopy images. Built with **Python** and **Streamlit**, it supports both **single images** and **multi-frame stacks**, combines classical image processing with **U-Net–based deep learning**, and enables interactive exploration, batch processing, and metric export.
+**NucleiNet** is a web-based application for **cell nucleus segmentation and quantitative analysis** of microscopy images. Built with **Python** and **Streamlit**, it supports both **single images** and **multi-frame stacks**, combines classical image processing with **U-Net–based deep learning**, and enables interactive exploration, batch processing, and metric export.
 
 ## Features
 
@@ -35,8 +35,9 @@ It is recommended to use a **clean virtual environment** (venv or conda).
 
 Clone the repository:
 ```bash
-git clone https://github.com/your-username/NucleiDetect.git
-cd NucleiDetect
+git lfs install
+git clone https://github.com/AlicjaStasczak/NucleiNet.git
+cd NucleiNet
 ```
 
 ## Install dependencies:
@@ -92,3 +93,17 @@ For very large images, consider downsampling or tiling before segmentation.
 ## This work was supported by: 
 
 The “Innovative system for testing chemical compounds (especially drugs) on human and animal cells based on microfluidics” project is carried out within the Proof of Concept (PoC FENG) programme of the Foundation for Polish Science co-financed by the European Union under the European Funds for Smart Economy 2021-2027 (FENG).  
+
+## Study models (instance segmentation and counting)
+
+The mode **"Deep learning – study models (instances)"** runs the ten pipelines compared in the accompanying
+manuscript (U-Net / U-Net++ / DeepLabV3+ with a boundary class, HoVer-style U-Net, StarDist, the novel Marker U-Net,
+SDF U-Net, count-consistent U-Net and two ensembles). Input is only the microscopy image. Each nucleus is returned as
+a separate instance; the Metrics tab shows the number of nuclei, the inference scale chosen by the scale-adaptive
+inference and a per-nucleus table (area, centroid, equivalent diameter, eccentricity, solidity) with CSV export.
+
+* Code: `study_models/engine.py`; weights: `study_models/weights/` (~95 MB per network, ~660 MB in total,
+  stored with Git LFS); tuned parameters: `study_models/configs/`.
+* Install: `pip install -r requirements.txt -r requirements-study-models.txt`.
+* Recommended: **Marker U-Net** for nucleus delineation (best IoU), **U-Net (3-class)** for counting (lowest count error).
+* Runs on CPU (≈4–5 s per 512 × 512 image for a single network, ≈50 s for the ensembles) or GPU.

@@ -1,0 +1,28 @@
+{
+  "framework": "pytorch",
+  "family": "3class",
+  "params": {
+    "t_fg": 0.7,
+    "t_seed": 0.4
+  },
+  "weights": [
+    {
+      "arch_id": "unet_3class",
+      "file": "weights_unet_3class.pt"
+    },
+    {
+      "arch_id": "unetpp_3class",
+      "file": "weights_unetpp_3class.pt"
+    },
+    {
+      "arch_id": "deeplabv3p_3class",
+      "file": "weights_deeplabv3p_3class.pt"
+    }
+  ],
+  "tta": true,
+  "description": "ensemble",
+  "model_id": "ensemble_3class",
+  "name": "Ensemble U-Net/U-Net++/DeepLabV3+ + 8x TTA",
+  "recommended": false,
+  "input": "single grayscale microscopy image"
+}

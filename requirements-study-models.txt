@@ -1,0 +1,9 @@
+# Optional: enables the "Deep learning – study models (instances)" mode (tested with Python 3.10, CPU)
+torch==2.5.1
+torchvision==0.20.1
+segmentation-models-pytorch==0.3.4
+scipy
+scikit-image==0.24.0
+stardist==0.9.1          # only for the StarDist model
+protobuf<5               # keeps TensorFlow and Streamlit compatible
+streamlit==1.36.0

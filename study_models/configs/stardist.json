@@ -1,0 +1,9 @@
+{
+  "framework": "stardist",
+  "family": "stardist",
+  "params": {},
+  "model_id": "stardist",
+  "name": "StarDist 2D",
+  "recommended": false,
+  "input": "single grayscale microscopy image"
+}

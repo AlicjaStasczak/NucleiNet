@@ -1,0 +1,20 @@
+{
+  "framework": "pytorch",
+  "family": "hover",
+  "params": {
+    "t_fg": 0.8,
+    "t_m": 0.6
+  },
+  "weights": [
+    {
+      "arch_id": "hover_unet",
+      "file": "weights_hover_unet.pt"
+    }
+  ],
+  "tta": false,
+  "description": "HoVer-style U-Net: mask + horizontal/vertical centre-offset maps + energy watershed",
+  "model_id": "hover_unet",
+  "name": "HoVer-style U-Net (offset maps)",
+  "recommended": false,
+  "input": "single grayscale microscopy image"
+}

@@ -1,0 +1,20 @@
+{
+  "framework": "pytorch",
+  "family": "3class",
+  "params": {
+    "t_fg": 0.7,
+    "t_seed": 0.4
+  },
+  "weights": [
+    {
+      "arch_id": "deeplabv3p_3class",
+      "file": "weights_deeplabv3p_3class.pt"
+    }
+  ],
+  "tta": false,
+  "description": "DeepLabV3+ (ResNet-34), background/interior/boundary + seeded watershed",
+  "model_id": "deeplabv3p_3class",
+  "name": "DeepLabV3+ (3-class) + watershed",
+  "recommended": false,
+  "input": "single grayscale microscopy image"
+}

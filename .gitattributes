@@ -1,0 +1,2 @@
+*.pt filter=lfs diff=lfs merge=lfs -text
+study_models/weights/stardist/*.h5 filter=lfs diff=lfs merge=lfs -text

@@ -1,0 +1,29 @@
+{
+  "framework": "pytorch",
+  "family": "fusion",
+  "params": {
+    "t_fg": 0.8,
+    "t_c": 0.2,
+    "min_dist": 2
+  },
+  "weights": [
+    {
+      "arch_id": "marker_unet",
+      "file": "weights_marker_unet.pt"
+    },
+    {
+      "arch_id": "sdf_unet",
+      "file": "weights_sdf_unet.pt"
+    },
+    {
+      "arch_id": "countcons_unet",
+      "file": "weights_countcons_unet.pt"
+    }
+  ],
+  "tta": true,
+  "description": "ensemble",
+  "model_id": "novel_fusion",
+  "name": "Novel multi-cue fusion (Marker+SDF+Count) + 8x TTA (novel)",
+  "recommended": false,
+  "input": "single grayscale microscopy image"
+}

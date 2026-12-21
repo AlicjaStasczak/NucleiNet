@@ -1,0 +1,21 @@
+{
+  "framework": "pytorch",
+  "family": "countcons",
+  "params": {
+    "t_fg": 0.7,
+    "t_c": 0.2,
+    "min_dist": 2
+  },
+  "weights": [
+    {
+      "arch_id": "countcons_unet",
+      "file": "weights_countcons_unet.pt"
+    }
+  ],
+  "tta": false,
+  "description": "Count-consistent multi-task U-Net: + density head with count-consistency loss; number of watershed seeds adapted to integrated density (novel)",
+  "model_id": "countcons_unet",
+  "name": "Count-consistent density U-Net (novel)",
+  "recommended": false,
+  "input": "single grayscale microscopy image"
+}

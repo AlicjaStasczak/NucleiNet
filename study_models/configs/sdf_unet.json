@@ -1,0 +1,20 @@
+{
+  "framework": "pytorch",
+  "family": "sdf",
+  "params": {
+    "t_fg": 0.6,
+    "t_seed": 0.5
+  },
+  "weights": [
+    {
+      "arch_id": "sdf_unet",
+      "file": "weights_sdf_unet.pt"
+    }
+  ],
+  "tta": false,
+  "description": "Signed-distance-function regression U-Net + level-set seeded watershed (novel)",
+  "model_id": "sdf_unet",
+  "name": "SDF-regression U-Net (novel)",
+  "recommended": false,
+  "input": "single grayscale microscopy image"
+}
